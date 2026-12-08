@@ -16,7 +16,7 @@ class CategoryTest extends TestCase
     {
         parent::setUp();
 
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->admin()->create());
     }
 
     public function test_categories_can_be_listed(): void

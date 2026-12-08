@@ -14,12 +14,18 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
 
-    Route::apiResource('categories', CategoryController::class);
-    Route::apiResource('authors', AuthorController::class);
-    Route::apiResource('books', BookController::class);
+    Route::apiResource('categories', CategoryController::class)->only(['index', 'show']);
+    Route::apiResource('authors', AuthorController::class)->only(['index', 'show']);
+    Route::apiResource('books', BookController::class)->only(['index', 'show']);
 
     Route::get('/loans', [LoanController::class, 'index']);
     Route::post('/loans', [LoanController::class, 'store']);
     Route::get('/loans/{loan}', [LoanController::class, 'show']);
     Route::post('/loans/{loan}/return', [LoanController::class, 'returnBook']);
+
+    Route::middleware('admin')->group(function () {
+        Route::apiResource('categories', CategoryController::class)->except(['index', 'show']);
+        Route::apiResource('authors', AuthorController::class)->except(['index', 'show']);
+        Route::apiResource('books', BookController::class)->except(['index', 'show']);
+    });
 });

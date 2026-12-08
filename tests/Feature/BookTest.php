@@ -18,7 +18,7 @@ class BookTest extends TestCase
     {
         parent::setUp();
 
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->admin()->create());
     }
 
     public function test_books_can_be_listed_with_their_relations(): void
