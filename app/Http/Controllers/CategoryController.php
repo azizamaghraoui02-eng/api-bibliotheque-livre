@@ -4,34 +4,43 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreCategoryRequest;
 use App\Http\Requests\UpdateCategoryRequest;
+use App\Http\Resources\CategoryResource;
 use App\Models\Category;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 
 class CategoryController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(): AnonymousResourceCollection
     {
-        return response()->json(Category::query()->orderBy('name')->get());
+        $categories = Category::query()
+            ->withCount('books')
+            ->orderBy('name')
+            ->get();
+
+        return CategoryResource::collection($categories);
     }
 
     public function store(StoreCategoryRequest $request): JsonResponse
     {
         $category = Category::create($request->validated());
 
-        return response()->json($category, 201);
+        return CategoryResource::make($category)->response()->setStatusCode(201);
     }
 
-    public function show(Category $category): JsonResponse
+    public function show(Category $category): CategoryResource
     {
-        return response()->json($category);
+        $category->loadCount('books');
+
+        return CategoryResource::make($category);
     }
 
-    public function update(UpdateCategoryRequest $request, Category $category): JsonResponse
+    public function update(UpdateCategoryRequest $request, Category $category): CategoryResource
     {
         $category->update($request->validated());
 
-        return response()->json($category);
+        return CategoryResource::make($category);
     }
 
     public function destroy(Category $category): JsonResponse|Response

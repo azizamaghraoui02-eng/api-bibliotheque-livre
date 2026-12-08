@@ -4,14 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreBookRequest;
 use App\Http\Requests\UpdateBookRequest;
+use App\Http\Resources\BookResource;
 use App\Models\Book;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 
 class BookController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(Request $request): AnonymousResourceCollection
     {
         $books = Book::query()
             ->with(['category', 'author'])
@@ -31,7 +33,7 @@ class BookController extends Controller
             ->paginate(min(max($request->integer('per_page', 10), 1), 100))
             ->withQueryString();
 
-        return response()->json($books);
+        return BookResource::collection($books);
     }
 
     public function store(StoreBookRequest $request): JsonResponse
@@ -39,22 +41,22 @@ class BookController extends Controller
         $book = Book::create($request->validated());
         $book->load(['category', 'author']);
 
-        return response()->json($book, 201);
+        return BookResource::make($book)->response()->setStatusCode(201);
     }
 
-    public function show(Book $book): JsonResponse
+    public function show(Book $book): BookResource
     {
         $book->load(['category', 'author']);
 
-        return response()->json($book);
+        return BookResource::make($book);
     }
 
-    public function update(UpdateBookRequest $request, Book $book): JsonResponse
+    public function update(UpdateBookRequest $request, Book $book): BookResource
     {
         $book->update($request->validated());
         $book->load(['category', 'author']);
 
-        return response()->json($book);
+        return BookResource::make($book);
     }
 
     public function destroy(Book $book): Response

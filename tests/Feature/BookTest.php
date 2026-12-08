@@ -47,8 +47,8 @@ class BookTest extends TestCase
             'category_id' => $category->id,
             'author_id' => $author->id,
         ])->assertCreated()
-            ->assertJsonPath('category.name', 'Roman')
-            ->assertJsonPath('author.name', 'Victor Hugo');
+            ->assertJsonPath('data.category.name', 'Roman')
+            ->assertJsonPath('data.author.name', 'Victor Hugo');
 
         $this->assertDatabaseHas('books', ['isbn' => '9782070409228']);
     }
@@ -83,9 +83,9 @@ class BookTest extends TestCase
 
         $this->getJson("/api/books/{$book->id}")
             ->assertOk()
-            ->assertJsonPath('title', $book->title)
-            ->assertJsonPath('category.id', $book->category_id)
-            ->assertJsonPath('author.id', $book->author_id);
+            ->assertJsonPath('data.title', $book->title)
+            ->assertJsonPath('data.category.id', $book->category_id)
+            ->assertJsonPath('data.author.id', $book->author_id);
     }
 
     public function test_a_book_can_be_updated(): void
@@ -98,7 +98,7 @@ class BookTest extends TestCase
             'category_id' => $book->category_id,
             'author_id' => $book->author_id,
         ])->assertOk()
-            ->assertJsonPath('title', 'Nouveau titre');
+            ->assertJsonPath('data.title', 'Nouveau titre');
     }
 
     public function test_a_book_can_be_deleted(): void

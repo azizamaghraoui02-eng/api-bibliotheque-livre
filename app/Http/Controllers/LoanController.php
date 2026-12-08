@@ -3,15 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreLoanRequest;
+use App\Http\Resources\LoanResource;
 use App\Models\Book;
 use App\Models\Loan;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 
 class LoanController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(Request $request): AnonymousResourceCollection
     {
         $loans = $request->user()
             ->loans()
@@ -19,7 +21,7 @@ class LoanController extends Controller
             ->latest()
             ->get();
 
-        return response()->json($loans);
+        return LoanResource::collection($loans);
     }
 
     public function store(StoreLoanRequest $request): JsonResponse
@@ -41,19 +43,19 @@ class LoanController extends Controller
             ])->load(['book.category', 'book.author']);
         });
 
-        return response()->json($loan, 201);
+        return LoanResource::make($loan)->response()->setStatusCode(201);
     }
 
-    public function show(Request $request, Loan $loan): JsonResponse
+    public function show(Request $request, Loan $loan): LoanResource
     {
         $this->ensureLoanBelongsToUser($request, $loan);
 
         $loan->load(['book.category', 'book.author']);
 
-        return response()->json($loan);
+        return LoanResource::make($loan);
     }
 
-    public function returnBook(Request $request, Loan $loan): JsonResponse
+    public function returnBook(Request $request, Loan $loan): LoanResource|JsonResponse
     {
         $this->ensureLoanBelongsToUser($request, $loan);
 
@@ -70,7 +72,7 @@ class LoanController extends Controller
 
         $loan->load(['book.category', 'book.author']);
 
-        return response()->json($loan);
+        return LoanResource::make($loan);
     }
 
     private function ensureLoanBelongsToUser(Request $request, Loan $loan): void

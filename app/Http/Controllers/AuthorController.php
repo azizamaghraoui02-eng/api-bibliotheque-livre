@@ -4,34 +4,43 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreAuthorRequest;
 use App\Http\Requests\UpdateAuthorRequest;
+use App\Http\Resources\AuthorResource;
 use App\Models\Author;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 
 class AuthorController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(): AnonymousResourceCollection
     {
-        return response()->json(Author::query()->orderBy('name')->get());
+        $authors = Author::query()
+            ->withCount('books')
+            ->orderBy('name')
+            ->get();
+
+        return AuthorResource::collection($authors);
     }
 
     public function store(StoreAuthorRequest $request): JsonResponse
     {
         $author = Author::create($request->validated());
 
-        return response()->json($author, 201);
+        return AuthorResource::make($author)->response()->setStatusCode(201);
     }
 
-    public function show(Author $author): JsonResponse
+    public function show(Author $author): AuthorResource
     {
-        return response()->json($author);
+        $author->loadCount('books');
+
+        return AuthorResource::make($author);
     }
 
-    public function update(UpdateAuthorRequest $request, Author $author): JsonResponse
+    public function update(UpdateAuthorRequest $request, Author $author): AuthorResource
     {
         $author->update($request->validated());
 
-        return response()->json($author);
+        return AuthorResource::make($author);
     }
 
     public function destroy(Author $author): JsonResponse|Response

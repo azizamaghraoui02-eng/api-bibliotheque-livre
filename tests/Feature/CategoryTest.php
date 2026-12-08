@@ -25,7 +25,7 @@ class CategoryTest extends TestCase
 
         $this->getJson('/api/categories')
             ->assertOk()
-            ->assertJsonCount(3);
+            ->assertJsonCount(3, 'data');
     }
 
     public function test_a_category_can_be_created(): void
@@ -34,7 +34,7 @@ class CategoryTest extends TestCase
             'name' => 'Roman',
             'description' => 'Œuvres de fiction.',
         ])->assertCreated()
-            ->assertJsonPath('name', 'Roman');
+            ->assertJsonPath('data.name', 'Roman');
 
         $this->assertDatabaseHas('categories', ['name' => 'Roman']);
     }
@@ -54,7 +54,7 @@ class CategoryTest extends TestCase
 
         $this->getJson("/api/categories/{$category->id}")
             ->assertOk()
-            ->assertJsonPath('name', $category->name);
+            ->assertJsonPath('data.name', $category->name);
     }
 
     public function test_a_category_can_be_updated(): void
@@ -65,7 +65,7 @@ class CategoryTest extends TestCase
             'name' => 'Nouveau nom',
             'description' => 'Description mise à jour.',
         ])->assertOk()
-            ->assertJsonPath('name', 'Nouveau nom');
+            ->assertJsonPath('data.name', 'Nouveau nom');
     }
 
     public function test_a_category_can_be_deleted(): void

@@ -70,7 +70,7 @@ class AuthTest extends TestCase
         $this->withHeader('Authorization', "Bearer {$token}")
             ->getJson('/api/user')
             ->assertOk()
-            ->assertJsonPath('email', $user->email);
+            ->assertJsonPath('data.email', $user->email);
     }
 
     public function test_logout_revokes_the_current_token(): void

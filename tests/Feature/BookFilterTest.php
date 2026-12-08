@@ -72,9 +72,9 @@ class BookFilterTest extends TestCase
         $this->getJson('/api/books')
             ->assertOk()
             ->assertJsonCount(10, 'data')
-            ->assertJsonPath('total', 12)
-            ->assertJsonPath('per_page', 10)
-            ->assertJsonPath('last_page', 2);
+            ->assertJsonPath('meta.total', 12)
+            ->assertJsonPath('meta.per_page', 10)
+            ->assertJsonPath('meta.last_page', 2);
 
         $this->getJson('/api/books?page=2')
             ->assertOk()
@@ -88,6 +88,6 @@ class BookFilterTest extends TestCase
         $this->getJson('/api/books?per_page=5')
             ->assertOk()
             ->assertJsonCount(5, 'data')
-            ->assertJsonPath('per_page', 5);
+            ->assertJsonPath('meta.per_page', 5);
     }
 }

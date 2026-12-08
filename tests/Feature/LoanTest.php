@@ -30,8 +30,8 @@ class LoanTest extends TestCase
         $response = $this->postJson('/api/loans', ['book_id' => $book->id]);
 
         $response->assertCreated()
-            ->assertJsonPath('book_id', $book->id)
-            ->assertJsonPath('user_id', $this->user->id);
+            ->assertJsonPath('data.book_id', $book->id)
+            ->assertJsonPath('data.user_id', $this->user->id);
 
         $this->assertFalse($book->fresh()->available);
 
@@ -63,11 +63,11 @@ class LoanTest extends TestCase
     public function test_a_user_can_return_a_borrowed_book(): void
     {
         $book = Book::factory()->create(['available' => true]);
-        $loan = $this->postJson('/api/loans', ['book_id' => $book->id])->json();
+        $loan = $this->postJson('/api/loans', ['book_id' => $book->id])->json('data');
 
         $this->postJson("/api/loans/{$loan['id']}/return")
             ->assertOk()
-            ->assertJsonPath('id', $loan['id']);
+            ->assertJsonPath('data.id', $loan['id']);
 
         $this->assertNotNull(Loan::findOrFail($loan['id'])->returned_at);
         $this->assertTrue($book->fresh()->available);
@@ -76,7 +76,7 @@ class LoanTest extends TestCase
     public function test_a_book_cannot_be_returned_twice(): void
     {
         $book = Book::factory()->create(['available' => true]);
-        $loan = $this->postJson('/api/loans', ['book_id' => $book->id])->json();
+        $loan = $this->postJson('/api/loans', ['book_id' => $book->id])->json('data');
 
         $this->postJson("/api/loans/{$loan['id']}/return")->assertOk();
 
@@ -99,8 +99,8 @@ class LoanTest extends TestCase
 
         $this->getJson('/api/loans')
             ->assertOk()
-            ->assertJsonCount(1)
-            ->assertJsonPath('0.user_id', $this->user->id);
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.user_id', $this->user->id);
     }
 
     public function test_a_user_cannot_view_another_users_loan(): void

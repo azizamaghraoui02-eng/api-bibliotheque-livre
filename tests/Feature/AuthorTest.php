@@ -25,7 +25,7 @@ class AuthorTest extends TestCase
 
         $this->getJson('/api/authors')
             ->assertOk()
-            ->assertJsonCount(3);
+            ->assertJsonCount(3, 'data');
     }
 
     public function test_an_author_can_be_created(): void
@@ -34,7 +34,7 @@ class AuthorTest extends TestCase
             'name' => 'Victor Hugo',
             'biography' => 'Écrivain français.',
         ])->assertCreated()
-            ->assertJsonPath('name', 'Victor Hugo');
+            ->assertJsonPath('data.name', 'Victor Hugo');
 
         $this->assertDatabaseHas('authors', ['name' => 'Victor Hugo']);
     }
@@ -54,7 +54,7 @@ class AuthorTest extends TestCase
 
         $this->getJson("/api/authors/{$author->id}")
             ->assertOk()
-            ->assertJsonPath('name', $author->name);
+            ->assertJsonPath('data.name', $author->name);
     }
 
     public function test_an_author_can_be_updated(): void
@@ -65,7 +65,7 @@ class AuthorTest extends TestCase
             'name' => 'Nouveau nom',
             'biography' => 'Biographie mise à jour.',
         ])->assertOk()
-            ->assertJsonPath('name', 'Nouveau nom');
+            ->assertJsonPath('data.name', 'Nouveau nom');
     }
 
     public function test_an_author_can_be_deleted(): void
