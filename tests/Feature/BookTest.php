@@ -27,9 +27,11 @@ class BookTest extends TestCase
 
         $this->getJson('/api/books')
             ->assertOk()
-            ->assertJsonPath('0.title', 'Les Misérables')
+            ->assertJsonPath('data.0.title', 'Les Misérables')
             ->assertJsonStructure([
-                '*' => ['id', 'title', 'isbn', 'available', 'category' => ['id', 'name'], 'author' => ['id', 'name']],
+                'data' => [
+                    '*' => ['id', 'title', 'isbn', 'available', 'category' => ['id', 'name'], 'author' => ['id', 'name']],
+                ],
             ]);
     }
 

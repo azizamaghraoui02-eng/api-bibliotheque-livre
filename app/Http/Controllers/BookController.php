@@ -6,16 +6,30 @@ use App\Http\Requests\StoreBookRequest;
 use App\Http\Requests\UpdateBookRequest;
 use App\Models\Book;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 class BookController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
         $books = Book::query()
             ->with(['category', 'author'])
+            ->when($request->filled('search'), function ($query) use ($request): void {
+                $query->where('title', 'like', '%'.$request->string('search')->trim().'%');
+            })
+            ->when($request->filled('category_id'), function ($query) use ($request): void {
+                $query->where('category_id', $request->integer('category_id'));
+            })
+            ->when($request->filled('author_id'), function ($query) use ($request): void {
+                $query->where('author_id', $request->integer('author_id'));
+            })
+            ->when($request->has('available'), function ($query) use ($request): void {
+                $query->where('available', $request->boolean('available'));
+            })
             ->latest()
-            ->get();
+            ->paginate(min(max($request->integer('per_page', 10), 1), 100))
+            ->withQueryString();
 
         return response()->json($books);
     }
