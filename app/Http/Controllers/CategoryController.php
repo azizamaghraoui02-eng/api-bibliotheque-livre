@@ -34,8 +34,14 @@ class CategoryController extends Controller
         return response()->json($category);
     }
 
-    public function destroy(Category $category): Response
+    public function destroy(Category $category): JsonResponse|Response
     {
+        if ($category->books()->exists()) {
+            return response()->json([
+                'message' => 'Cette catégorie contient des livres et ne peut pas être supprimée.',
+            ], 409);
+        }
+
         $category->delete();
 
         return response()->noContent();
