@@ -1,58 +1,263 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# API Bibliothèque
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+API REST de gestion de bibliothèque développée avec **Laravel 13** et sécurisée par **Laravel Sanctum**. Elle permet de gérer des catégories, des auteurs, des livres ainsi que les emprunts et retours, avec deux niveaux d'accès : administrateur et utilisateur.
 
-## About Laravel
+## Fonctionnalités
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Inscription, connexion et déconnexion avec des tokens Sanctum.
+- CRUD complet des catégories, auteurs et livres.
+- Relations entre les livres, leurs catégories et leurs auteurs.
+- Emprunt d'un livre disponible, calcul d'une date de retour à 14 jours, retour du livre.
+- Historique des emprunts de l'utilisateur connecté.
+- Recherche par titre, filtres par catégorie, auteur et disponibilité.
+- Pagination des livres (10 par page par défaut).
+- API Resources pour des réponses JSON homogènes.
+- Rôles `admin` et `user` protégés par un middleware (`403` en cas d'accès interdit).
+- Données de démonstration et collection Postman prête à l'emploi.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Stack technique
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Élément | Version |
+| --- | --- |
+| PHP | 8.3 ou supérieur |
+| Laravel | 13 |
+| Authentification | Laravel Sanctum |
+| Base de données | MySQL 8 / MariaDB 10.4+ |
+| Tests | PHPUnit |
 
-## Learning Laravel
+## Prérequis
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- PHP 8.3+ avec les extensions `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`
+- Composer
+- MySQL ou MariaDB
+- Git
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Installation
 
 ```bash
-composer require laravel/boost --dev
+# 1. Cloner le dépôt
+git clone https://github.com/azizamaghraoui02-eng/api-bibliotheque-livre.git
+cd api-bibliotheque-livre
 
-php artisan boost:install
+# 2. Installer les dépendances
+composer install
+
+# 3. Créer le fichier d'environnement
+cp .env.example .env
+
+# 4. Générer la clé d'application
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Créez ensuite la base de données :
 
-## Contributing
+```sql
+CREATE DATABASE api_bibliotheque_livre CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Vérifiez la configuration de la base dans `.env` :
 
-## Code of Conduct
+```dotenv
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=api_bibliotheque_livre
+DB_USERNAME=root
+DB_PASSWORD=
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Puis lancez les migrations et les seeders :
 
-## Security Vulnerabilities
+```bash
+php artisan migrate --seed
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Enfin, démarrez le serveur local :
 
-## License
+```bash
+php artisan serve
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+L'API est disponible sur `http://127.0.0.1:8000/api`.
+
+> Le fichier `.env` contient des informations sensibles et n'est jamais versionné. Seul `.env.example` est publié.
+
+## Comptes de démonstration
+
+Les seeders créent deux comptes :
+
+| Rôle | Email | Mot de passe |
+| --- | --- | --- |
+| Administrateur | `admin@bibliotheque.test` | `password` |
+| Utilisateur | `user@bibliotheque.test` | `password` |
+
+L'inscription publique crée toujours un compte `user`. Il est impossible de se déclarer administrateur via l'API.
+
+## Authentification
+
+Les routes protégées attendent un token dans l'en-tête `Authorization` :
+
+```http
+Authorization: Bearer {token}
+```
+
+Le token est renvoyé par `POST /api/register` et `POST /api/login`. La déconnexion (`POST /api/logout`) supprime le token courant.
+
+## Endpoints
+
+Toutes les routes sont préfixées par `/api`. Sauf mention contraire, elles nécessitent un token.
+
+### Authentification
+
+| Méthode | Route | Accès | Description |
+| --- | --- | --- | --- |
+| POST | `/register` | Public | Inscription (`name`, `email`, `password`, `password_confirmation`) |
+| POST | `/login` | Public | Connexion (`email`, `password`) |
+| GET | `/user` | Authentifié | Profil de l'utilisateur connecté |
+| POST | `/logout` | Authentifié | Déconnexion et suppression du token |
+
+### Catégories
+
+| Méthode | Route | Accès | Description |
+| --- | --- | --- | --- |
+| GET | `/categories` | Authentifié | Liste des catégories |
+| GET | `/categories/{id}` | Authentifié | Détail d'une catégorie |
+| POST | `/categories` | Admin | Créer une catégorie |
+| PUT/PATCH | `/categories/{id}` | Admin | Modifier une catégorie |
+| DELETE | `/categories/{id}` | Admin | Supprimer une catégorie vide |
+
+### Auteurs
+
+| Méthode | Route | Accès | Description |
+| --- | --- | --- | --- |
+| GET | `/authors` | Authentifié | Liste des auteurs |
+| GET | `/authors/{id}` | Authentifié | Détail d'un auteur |
+| POST | `/authors` | Admin | Créer un auteur |
+| PUT/PATCH | `/authors/{id}` | Admin | Modifier un auteur |
+| DELETE | `/authors/{id}` | Admin | Supprimer un auteur sans livre |
+
+### Livres
+
+| Méthode | Route | Accès | Description |
+| --- | --- | --- | --- |
+| GET | `/books` | Authentifié | Liste paginée et filtrable |
+| GET | `/books/{id}` | Authentifié | Détail d'un livre |
+| POST | `/books` | Admin | Créer un livre |
+| PUT/PATCH | `/books/{id}` | Admin | Modifier un livre |
+| DELETE | `/books/{id}` | Admin | Supprimer un livre |
+
+Paramètres de `GET /books` :
+
+| Paramètre | Exemple | Description |
+| --- | --- | --- |
+| `search` | `?search=petit` | Recherche dans le titre |
+| `category_id` | `?category_id=2` | Filtre par catégorie |
+| `author_id` | `?author_id=3` | Filtre par auteur |
+| `available` | `?available=1` | Filtre par disponibilité (`1` ou `0`) |
+| `page` | `?page=2` | Numéro de page |
+| `per_page` | `?per_page=20` | Taille de page (1 à 100, 10 par défaut) |
+
+Exemple : `/api/books?category_id=1&available=1&search=misérables&page=1`
+
+### Emprunts
+
+| Méthode | Route | Accès | Description |
+| --- | --- | --- | --- |
+| GET | `/loans` | Authentifié | Historique des emprunts de l'utilisateur |
+| POST | `/loans` | Authentifié | Emprunter un livre (`book_id`) |
+| GET | `/loans/{id}` | Propriétaire | Détail d'un emprunt |
+| POST | `/loans/{id}/return` | Propriétaire | Retourner un livre |
+
+Règles métier :
+
+- un livre indisponible ou déjà emprunté renvoie `409` ;
+- la date de retour prévue est calculée à 14 jours ;
+- l'emprunt est verrouillé en base (`lockForUpdate`) pour éviter les doubles emprunts concurrents ;
+- un utilisateur ne peut consulter et retourner que ses propres emprunts (`403` sinon).
+
+## Codes HTTP utilisés
+
+| Code | Signification |
+| --- | --- |
+| 200 | Lecture ou mise à jour réussie |
+| 201 | Ressource créée |
+| 204 | Ressource supprimée |
+| 401 | Token absent ou invalide |
+| 403 | Action réservée à l'administrateur ou ressource d'un autre utilisateur |
+| 404 | Ressource introuvable |
+| 409 | Conflit métier (livre déjà emprunté, catégorie non vide) |
+| 422 | Erreur de validation |
+
+En cas d'erreur de validation, la réponse contient un objet `errors` :
+
+```json
+{
+  "message": "The given data was invalid.",
+  "errors": {
+    "isbn": ["The isbn has already been taken."]
+  }
+}
+```
+
+## Tests
+
+La suite de tests utilise SQLite en mémoire et couvre l'authentification, les CRUD, les relations, les emprunts, les filtres, la pagination et les rôles.
+
+```bash
+php artisan test
+```
+
+## Collection Postman
+
+Le dossier `postman/` contient une collection prête à importer dans Postman :
+
+- `api-bibliotheque-livre.postman_collection.json`
+
+Importez-la, vérifiez la variable `baseUrl` (`http://127.0.0.1:8000/api`), puis exécutez la requête **Connexion** : le token est enregistré automatiquement dans la variable `token` pour les requêtes suivantes.
+
+## Structure du projet
+
+```text
+app/
+├── Http/
+│   ├── Controllers/      # Auth, Category, Author, Book, Loan
+│   ├── Middleware/       # ForceJsonResponse, EnsureUserIsAdmin
+│   ├── Requests/         # Validation des entrées
+│   └── Resources/        # Formatage des réponses JSON
+└── Models/               # User, Category, Author, Book, Loan
+
+database/
+├── factories/            # Données de test
+├── migrations/           # Schéma de la base
+└── seeders/              # Données de démonstration
+
+routes/
+└── api.php               # Routes de l'API
+
+tests/Feature/            # Tests fonctionnels
+postman/                  # Collection Postman
+```
+
+## Déroulé du projet
+
+| Phase | Contenu |
+| --- | --- |
+| 1 | Installation de Laravel et configuration MySQL |
+| 2 | Activation de l'API et de Sanctum |
+| 3 | Inscription, connexion, déconnexion |
+| 4 | CRUD des catégories |
+| 5 | CRUD des auteurs |
+| 6 | CRUD des livres avec relations |
+| 7 | Emprunt, retour et historique |
+| 8 | Recherche, filtres et pagination |
+| 9 | API Resources |
+| 10 | Rôles administrateur et utilisateur |
+| 11 | Seeders, documentation et collection Postman |
+
+Chaque phase correspond à un commit de ce dépôt.
+
+## Auteur
+
+Projet réalisé par **azizamaghraoui02-eng**.
+
+Dépôt : [api-bibliotheque-livre](https://github.com/azizamaghraoui02-eng/api-bibliotheque-livre)
