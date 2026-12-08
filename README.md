@@ -22,15 +22,16 @@ API REST de gestion de bibliothèque développée avec **Laravel 13** et sécuri
 | PHP | 8.3 ou supérieur |
 | Laravel | 13 |
 | Authentification | Laravel Sanctum |
-| Base de données | MySQL 8 / MariaDB 10.4+ |
+| Base de données | SQLite (fichier local, aucun serveur) |
 | Tests | PHPUnit |
 
 ## Prérequis
 
-- PHP 8.3+ avec les extensions `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`
+- PHP 8.3+ avec les extensions `pdo_sqlite`, `mbstring`, `openssl`, `fileinfo`
 - Composer
-- MySQL ou MariaDB
 - Git
+
+Aucun serveur MySQL ou MariaDB n'est nécessaire : Laravel utilise SQLite, une base de données stockée dans un simple fichier.
 
 ## Installation
 
@@ -49,22 +50,19 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-Créez ensuite la base de données :
+Créez ensuite le fichier de base SQLite :
 
-```sql
-CREATE DATABASE api_bibliotheque_livre CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```bash
+php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite');"
 ```
 
-Vérifiez la configuration de la base dans `.env` :
+La configuration du fichier `.env` est déjà prête :
 
 ```dotenv
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=api_bibliotheque_livre
-DB_USERNAME=root
-DB_PASSWORD=
+DB_CONNECTION=sqlite
 ```
+
+Toutes les données sont stockées dans `database/database.sqlite`, sans aucun serveur de base de données à démarrer.
 
 Puis lancez les migrations et les seeders :
 
@@ -79,6 +77,8 @@ php artisan serve
 ```
 
 L'API est disponible sur `http://127.0.0.1:8000/api`.
+
+> Si le port 8000 est déjà utilisé par un autre projet, lancez `php artisan serve --port=8010` et utilisez `http://127.0.0.1:8010/api` (pensez à adapter la variable `baseUrl` dans Postman).
 
 > Le fichier `.env` contient des informations sensibles et n'est jamais versionné. Seul `.env.example` est publié.
 
@@ -242,7 +242,7 @@ postman/                  # Collection Postman
 
 | Phase | Contenu |
 | --- | --- |
-| 1 | Installation de Laravel et configuration MySQL |
+| 1 | Installation de Laravel et configuration SQLite |
 | 2 | Activation de l'API et de Sanctum |
 | 3 | Inscription, connexion, déconnexion |
 | 4 | CRUD des catégories |
