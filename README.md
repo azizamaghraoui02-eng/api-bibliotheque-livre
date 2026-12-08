@@ -30,6 +30,7 @@ API REST de gestion de bibliothèque développée avec **Laravel 13** et sécuri
 - PHP 8.3+ avec les extensions `pdo_sqlite`, `mbstring`, `openssl`, `fileinfo`
 - Composer
 - Git
+- Node.js 20+ (uniquement pour `composer dev` et la compilation des assets, facultatif pour l'API)
 
 Aucun serveur MySQL ou MariaDB n'est nécessaire : Laravel utilise SQLite, une base de données stockée dans un simple fichier.
 
@@ -79,6 +80,16 @@ php artisan serve
 L'API est disponible sur `http://127.0.0.1:8000/api`.
 
 > Si le port 8000 est déjà utilisé par un autre projet, lancez `php artisan serve --port=8010` et utilisez `http://127.0.0.1:8010/api` (pensez à adapter la variable `baseUrl` dans Postman).
+
+Cette API renvoie uniquement du JSON : aucune compilation d'assets n'est nécessaire, `php artisan serve` suffit.
+
+La commande tout-en-un `composer dev` démarre en plus un worker de queue et le serveur Vite. Elle nécessite les dépendances JavaScript. Si vous voyez `'vite' n'est pas reconnu en tant que commande interne ou externe`, exécutez une fois :
+
+```bash
+npm install
+```
+
+puis relancez `composer dev`. Vous pouvez aussi simplement utiliser `php artisan serve` pour ne pas dépendre de Vite.
 
 > Le fichier `.env` contient des informations sensibles et n'est jamais versionné. Seul `.env.example` est publié.
 
